@@ -74,13 +74,13 @@
       log.push(await pick(1, '生活綜合', '生活綜合'));
       log.push(await pick(2, '生活綜合', '生活綜合'));
       log.push(await pick(3, '公開'));
-      { const cbs=[...document.querySelectorAll('button[role=combobox]')]; const ci=cbs.findIndex(b=>{const l=b.id&&document.querySelector('label[for="'+b.id+'"]'); return l&&/留言權限/.test(l.innerText);}); res.ci=ci; if(ci>=0) res.cm=await pick(ci,'可留言，留言公開'); }
+      { const cbs=[...document.querySelectorAll('button[role=combobox]')]; const ci=cbs.findIndex(b=>{let p=b,lab='';for(let k=0;k<4&&p&&!lab;k++){p=p.parentElement;const l=p&&p.querySelector('label');if(l)lab=l.innerText;}return /留言權限/.test(lab);}); res.ci=ci; res.cm=ci>=0?await pick(ci,'可留言，留言公開'):'nocomment'; }
       const cb = [...document.querySelectorAll('button[role=combobox]')].map(b => b.innerText.trim());
       res.cb = cb.slice(0, 4).join('|');
       const t = document.querySelector('textarea[placeholder="請輸入文章標題"]').value;
       const imgs = document.querySelector('.jodit-wysiwyg').querySelectorAll('img').length;
       res.imgs = imgs; res.titleLen = t.length; res.id = location.pathname.split('/').pop();
-      const good = cb[0] === '我最愛蝦皮好物' && cb[1] === '生活綜合' && cb[2] === '生活綜合' && cb[3] === '公開' && t.length > 5 && imgs > 0;
+      const good = cb[0] === '我最愛蝦皮好物' && cb[1] === '生活綜合' && cb[2] === '生活綜合' && cb[3] === '公開' && res.cm !== 'nocomment' && /^可留言，留言公開$|^already$/.test(res.cm) && t.length > 5 && imgs > 0;
       if (!good) { res.err = 'check failed ' + log.join(','); return JSON.stringify(res); }
       if (!doPublish) return JSON.stringify(res);
       const nb = [...document.querySelectorAll('button')].find(b => b.innerText.trim() === '設定為現在時間');
